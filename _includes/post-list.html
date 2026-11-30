@@ -1,4 +1,5 @@
-{% assign years = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+{% assign visible_posts = site.posts | where_exp: "p", "p.hidden != true" %}
+{% assign years = visible_posts | group_by_exp: "p", "p.date | date: '%Y'" %}
 <div class="archive">
   {% for year in years %}
   <section class="year" aria-labelledby="y{{ year.name }}">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-gb">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -25,51 +25,81 @@
     </style>
   </head>
   <body>
-    <h2>Preparing your download…</h2>
+    <h1>Preparing your download…</h1>
     <div class="spinner"></div>
     <p id="status">Please wait.</p>
 
     <script>
       /*
        * Safe GitHub Pages downloader with return to referring page.
-       * Only allows relative files (e.g. docs/myfile.pdf)
+       * Strictly restricts downloads to same-origin relative asset/file paths.
        */
       document.addEventListener("DOMContentLoaded", () => {
+        const statusEl = document.getElementById("status");
         const params = new URLSearchParams(location.search);
-        const file = params.get("file");
-        const referer = document.referrer || "/"; // fallback to homepage if no referrer
+        const rawFile = params.get("file");
 
-        if (!file) {
-          document.getElementById("status").textContent = "Missing ?file= parameter.";
+        let safeReferer = "/";
+        if (document.referrer) {
+          try {
+            const refUrl = new URL(document.referrer);
+            if (refUrl.origin === location.origin) {
+              safeReferer = refUrl.pathname + refUrl.search + refUrl.hash;
+            }
+          } catch (_) {}
+        }
+
+        if (!rawFile) {
+          statusEl.textContent = "Missing ?file= parameter.";
           return;
         }
 
-        // Only allow internal paths
-        if (file.startsWith("http") || file.startsWith("//") || file.includes("..")) {
-          document.getElementById("status").textContent = "Invalid or unsafe file path.";
+        // Reject schemes, protocol-relative URLs, backslashes, and parent traversal
+        if (
+          rawFile.includes(":") ||
+          rawFile.startsWith("//") ||
+          rawFile.includes("\\") ||
+          rawFile.includes("..")
+        ) {
+          statusEl.textContent = "Invalid or unsafe file path.";
+          return;
+        }
+
+        let targetUrl;
+        try {
+          targetUrl = new URL(rawFile, location.origin);
+        } catch (_) {
+          statusEl.textContent = "Invalid file path.";
+          return;
+        }
+
+        const allowedPrefix = /^\/(Files|assets|docs)\//i.test(targetUrl.pathname);
+        const blockedExt = /\.(html?|js|mjs)$/i.test(targetUrl.pathname);
+        if (targetUrl.origin !== location.origin || !allowedPrefix || blockedExt) {
+          statusEl.textContent = "Invalid or unsafe file path.";
           return;
         }
 
         const a = document.createElement("a");
-        a.href = file;
-        a.download = file.split("/").pop();
+        a.href = targetUrl.pathname;
+        a.download = targetUrl.pathname.split("/").pop() || "download";
         document.body.appendChild(a);
 
-        // Delay a bit for UX, then trigger download
         setTimeout(() => {
           a.click();
-          document.getElementById("status").textContent = "Download started. Returning…";
+          statusEl.textContent = "Download started. Returning…";
 
-          // Fallback link in case auto-redirect fails
           const fallback = document.createElement("p");
-          fallback.innerHTML = `<a href="${referer}">Return to previous page</a>`;
+          const backLink = document.createElement("a");
+          backLink.href = safeReferer;
+          backLink.textContent = "Return to previous page";
+          fallback.appendChild(backLink);
           document.body.appendChild(fallback);
 
           a.remove();
 
-          // Redirect back to referring page after short delay
           setTimeout(() => {
-            window.location.replace(referer);
+            window.location.replace(safeReferer);
           }, 1000);
         }, 600);
       });

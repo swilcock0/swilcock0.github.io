@@ -22,10 +22,24 @@ layout: default
   </aside>
   {% endif %}
 
-  {% if page.previous or page.next %}
+  {% assign visible_posts = site.posts | where_exp: "p", "p.hidden != true" %}
+  {% assign older_post = nil %}
+  {% assign newer_post = nil %}
+  {% for p in visible_posts %}
+    {% if p.url == page.url %}
+      {% assign older_idx = forloop.index0 | plus: 1 %}
+      {% assign older_post = visible_posts[older_idx] %}
+      {% if forloop.index0 > 0 %}
+        {% assign newer_idx = forloop.index0 | minus: 1 %}
+        {% assign newer_post = visible_posts[newer_idx] %}
+      {% endif %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+  {% if older_post or newer_post %}
   <nav class="pager" aria-label="More posts">
-    {% if page.previous %}<a class="older" href="{{ page.previous.url }}"><span>Older</span>{{ page.previous.title }}</a>{% endif %}
-    {% if page.next %}<a class="newer" href="{{ page.next.url }}"><span>Newer</span>{{ page.next.title }}</a>{% endif %}
+    {% if older_post %}<a class="older" href="{{ older_post.url }}"><span>Older</span>{{ older_post.title }}</a>{% endif %}
+    {% if newer_post %}<a class="newer" href="{{ newer_post.url }}"><span>Newer</span>{{ newer_post.title }}</a>{% endif %}
   </nav>
   {% endif %}
 </article>

@@ -26,16 +26,17 @@ layout: default
   </section>
 
   <section aria-labelledby="latest-posts">
+    {% assign visible_posts = site.posts | where_exp: "p", "p.hidden != true" %}
     <h2 id="latest-posts">Latest posts</h2>
     <ol class="latest-list">
-      {% for post in site.posts limit: 3 %}
+      {% for post in visible_posts limit: 3 %}
       <li>
         <a href="{{ post.url }}">{{ post.title }}</a>
         <p><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time></p>
       </li>
       {% endfor %}
     </ol>
-    <p class="latest-more"><a href="/posts/">All {{ site.posts.size }} posts</a></p>
+    <p class="latest-more"><a href="/posts/">All {{ visible_posts.size }} posts</a></p>
   </section>
 </div>
 

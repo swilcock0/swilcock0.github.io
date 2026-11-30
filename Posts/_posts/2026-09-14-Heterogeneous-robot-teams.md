@@ -2,7 +2,7 @@
 layout: post
 title: "Heterogeneous robot teams for cluttered construction sites"
 description: >
-  A fixed robot arm and a mobile rover share the job of assembly on a messy site: the rover scouts and tracks panels, the arm places them, and a person supervises by voice.
+  A fixed robot arm and a mobile rover assemble structures on a messy site: the rover scouts and tracks panels, the arm places them, supervised by voice.
 categories: []
 tags: Research Robotics ROS2 Construction
 sitemap: true

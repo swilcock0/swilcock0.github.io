@@ -13,7 +13,7 @@ header-img: assets/img/Posts/2022-05-08-BeCurious.jpg
 comments: true
 ---
 {:refdef: style="text-align: center;"}
-![Be Curious stall](/assets/img/Posts/2022-05-08-BeCurious.jpg){:height="1000" width="500"}
+![Be Curious stall](/assets/img/Posts/2022-05-08-BeCurious.jpg){:style="max-width: 500px; width: 100%;"}
 {:refdef}
 As part of the University of Leeds' annual public engagement event [Be Curious](https://www.leeds.ac.uk/becurious), we formed a team of PGRs to bring a hands-on robotics experience to families in the Leeds area. The focus was on robot sensing and human robot collaboration - as part of this, we used a couple of Turtlebots as a demo of some SLAM techniques, and I took on the programming of a PincherX robot arm which was mounted on a table.
 

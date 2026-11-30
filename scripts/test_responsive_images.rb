@@ -6,9 +6,11 @@ require_relative '../_plugins/responsive_images'
 Dir.mktmpdir do |dir|
   site = Struct.new(:source, :baseurl, :config).new(dir, '', { 'url' => 'https://www.samwilcock.xyz' })
   FileUtils.mkdir_p("#{dir}/assets")
-  %w[a.png a.avif a_l.avif a.webp a_l.webp a_l.png b.png c.png c.avif].each { |f| FileUtils.touch("#{dir}/assets/#{f}") }
+  %w[a.png a.avif a_l.avif a.webp a_l.webp a_l.png b.png c.png c.avif d.jpg d.avif d_l.avif d.webp d_l.webp].each { |f| FileUtils.touch("#{dir}/assets/#{f}") }
   # 1000x500 PNG header so a.png has real dimensions
   File.binwrite("#{dir}/assets/a.png", "\x89PNG\r\n\x1a\n\0\0\0\rIHDR".b + [1000, 500].pack('NN'))
+  # Minimal valid JPEG SOF0 header (1200x800) so d.jpg has real dimensions without any d.png
+  File.binwrite("#{dir}/assets/d.jpg", "\xFF\xD8\xFF\xC0\x00\x11\x08".b + [800, 1200].pack('nn') + "\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01\xFF\xD9".b)
   pic = ->(img, **kw) { ResponsiveImages.picture(site, img, **kw) }
 
   out = pic.(%(<img src="assets/a.png" alt="x > y">))
@@ -16,6 +18,11 @@ Dir.mktmpdir do |dir|
   assert.(out.start_with?('<picture><source type="image/avif" media="(max-width: 768px)" srcset="assets/a_l.avif">'), 'mobile avif first')
   assert.(out.include?('<source media="(max-width: 768px)" srcset="assets/a_l.png">'), 'mobile png fallback')
   assert.(out.end_with?('<img loading="lazy" style="aspect-ratio: 1000 / 500;" src="assets/a.png" alt="x > y"></picture>'), 'img kept last, lazy + ratio added')
+
+  # JPEG with AVIF/WebP variants (no .png): keeps .jpg fallback, reads JPEG dimensions for aspect-ratio and sizes
+  out = pic.(%(<img src="assets/d.jpg" sizes="50vw" alt="photo">))
+  assert.(out.include?('srcset="assets/d_l.avif 600w, assets/d.avif 1200w" sizes="50vw"'), 'jpg sizes -> w srcset')
+  assert.(out.end_with?('<img loading="lazy" style="aspect-ratio: 1200 / 800;" src="assets/d.jpg" sizes="50vw" alt="photo"></picture>'), 'jpg fallback + ratio kept')
 
   out = pic.(%(<img src="assets/a.png" style="x" sizes="200px">), eager: :high)
   assert.(out.start_with?('<picture><source type="image/avif" srcset="assets/a_l.avif 500w, assets/a.avif 1000w" sizes="200px">'), 'sizes -> w srcset')
@@ -32,6 +39,9 @@ Dir.mktmpdir do |dir|
 
   out = ResponsiveImages.background(site, '/assets/a.png', '_l')
   assert.(out == 'background-image: url("/assets/a_l.png"); background-image: image-set(url("/assets/a_l.avif") type("image/avif"), url("/assets/a_l.webp") type("image/webp"), url("/assets/a_l.png") type("image/png"));', 'background')
+
+  out = ResponsiveImages.background(site, '/assets/b.png', '_l', 'linear-gradient(#000, #fff)')
+  assert.(out == 'background-image: linear-gradient(#000, #fff), url("/assets/b.png");', 'background fallback with overlay')
 
   out = pic.(%(<img src="assets/a.png" width="10">), eager: true)
   assert.(out.include?('<img loading="eager" src="assets/a.png" width="10">'), 'no ratio with explicit size')

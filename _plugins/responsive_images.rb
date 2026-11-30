@@ -46,17 +46,59 @@ module ResponsiveImages
     nil
   end
 
+  # [width, height] from a JPEG's SOF marker, or nil
+  def jpeg_size(file)
+    File.open(file, 'rb') do |f|
+      return nil unless f.read(2) == "\xFF\xD8".b
+      until f.eof?
+        b = f.getbyte
+        next unless b == 0xFF
+        b = f.getbyte while b == 0xFF
+        break if b.nil? || b == 0xD9 || b == 0xDA
+        next if b == 0x00 || b == 0x01 || (0xD0..0xD7).cover?(b)
+        len_bytes = f.read(2)
+        return nil unless len_bytes && len_bytes.bytesize == 2
+        len = len_bytes.unpack1('n')
+        return nil if len < 2
+        if (0xC0..0xCF).cover?(b) && ![0xC4, 0xC8, 0xCC].include?(b)
+          sof = f.read(5)
+          return nil unless sof && sof.bytesize == 5
+          height, width = sof.byteslice(1, 4).unpack('nn')
+          return [width, height] if width.positive? && height.positive?
+          return nil
+        end
+        f.seek(len - 2, IO::SEEK_CUR)
+      end
+    end
+    nil
+  rescue SystemCallError
+    nil
+  end
+
+  # [width, height] for a base path on disk (.png, .jpg, or .jpeg)
+  def image_size(base)
+    return nil unless base
+    png_size("#{base}.png") || jpeg_size("#{base}.jpg") || jpeg_size("#{base}.jpeg")
+  end
+
   # Wraps an <img> tag in a <picture> offering the modern/mobile variants. With a sizes attribute
   # the browser picks full or _l by width; otherwise _l is used below MOBILE. eager: nil (lazy),
   # :high (above-the-fold LCP candidate) or true.
   def picture(site, img, eager: nil)
     src = img[/\ssrc\s*=\s*["']([^"']*)["']/i, 1] or return img
+    base = local_base(site, src)
     found = variants(site, src)
-    return img if found.empty?
 
-    # CI converts JPGs to PNG and deletes the original, so point the fallback at the PNG
+    # Even without converted variants (e.g. a local build), reserve intrinsic aspect-ratio to prevent CLS
+    size = image_size(base)
+    if found.empty?
+      return img unless size && img !~ /\s(width|height)\s*=/i && img !~ /aspect-ratio\s*:/i
+      ratio = "aspect-ratio: #{size[0]} / #{size[1]};"
+      return img =~ /\sstyle\s*=\s*"/i ? img.sub(/(\sstyle\s*=\s*")/i, "\\1#{ratio} ") : img.sub(/\A<img\b/i, %(<img style="#{ratio}"))
+    end
+
+    # If a converted PNG exists for a JPG source, point the fallback at it
     img = img.sub(src, url(src, '', 'png')) if src !~ /\.png\z/i && found.include?(['', 'png'])
-    size = png_size("#{local_base(site, src)}.png")
     sizes = img[/\ssizes\s*=\s*"([^"]*)"/i, 1] if size
     sources = if sizes
       (TYPES.keys + ['png']).filter_map do |ext|
@@ -79,7 +121,7 @@ module ResponsiveImages
     attrs << %(loading="#{eager ? 'eager' : 'lazy'}") unless img =~ /\sloading\s*=/i
     attrs << 'fetchpriority="high"' if eager == :high && img !~ /\sfetchpriority\s*=/i
     # Reserve the image's box before it loads (no CLS) without pinning its size like width/height would
-    if size && img !~ /\s(width|height)\s*=/i
+    if size && img !~ /\s(width|height)\s*=/i && img !~ /aspect-ratio\s*:/i
       ratio = "aspect-ratio: #{size[0]} / #{size[1]};"
       if img =~ /\sstyle\s*=\s*"/i
         img = img.sub(/(\sstyle\s*=\s*")/i, "\\1#{ratio} ")
@@ -93,13 +135,14 @@ module ResponsiveImages
 
   # CSS background-image declarations for src (suffix "_l" for the mobile variant),
   # with a plain url() first for browsers without image-set() type() support
-  def background(site, src, suffix)
+  def background(site, src, suffix, overlay = nil)
+    prefix = overlay ? "#{overlay}, " : ''
     found = variants(site, src).select { |s, _| s == suffix }
-    return %(background-image: url("#{src}");) if found.none? { |_, ext| TYPES[ext] }
+    return %(background-image: #{prefix}url("#{src}");) if found.none? { |_, ext| TYPES[ext] }
 
     set = found.map { |s, ext| %(url("#{url(src, s, ext)}") type("#{TYPES[ext] || 'image/png'}")) }
     fallback = found.include?([suffix, 'png']) ? url(src, suffix, 'png') : src
-    %(background-image: url("#{fallback}"); background-image: image-set(#{set.join(', ')});)
+    %(background-image: #{prefix}url("#{fallback}"); background-image: #{prefix}image-set(#{set.join(', ')});)
   end
 end
 
@@ -111,9 +154,9 @@ module ResponsiveImageFilters
     ResponsiveImages.picture(@context.registers[:site], %(<img src="#{src}" alt="#{alt}">))
   end
 
-  # {{ path | responsive_bg }} / {{ path | responsive_bg: '_l' }} -> background-image declarations
-  def responsive_bg(src, suffix = '')
-    ResponsiveImages.background(@context.registers[:site], src.to_s, suffix)
+  # {{ path | responsive_bg }} / {{ path | responsive_bg: '_l', 'linear-gradient(...)' }} -> background-image declarations
+  def responsive_bg(src, suffix = '', overlay = nil)
+    ResponsiveImages.background(@context.registers[:site], src.to_s, suffix, overlay)
   end
 end
 Liquid::Template.register_filter(ResponsiveImageFilters)

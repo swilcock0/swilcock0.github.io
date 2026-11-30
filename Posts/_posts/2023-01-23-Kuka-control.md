@@ -2,7 +2,7 @@
 layout: post
 title: "Controlling the KUKA iiwa from Grasshopper and ROS: Room g02a guide"
 description: >
-  Step-by-step setup for driving the KUKA LBR iiwa in Leeds room g02a from Rhino/Grasshopper through ROS and COMPAS: installs, simulation, real control and the gripper.
+  Step-by-step guide to driving the KUKA LBR iiwa in Leeds room g02a from Rhino/Grasshopper via ROS and COMPAS, from simulation to real control.
 categories: []
 tags: Robot control guide
 sitemap: true
@@ -170,7 +170,7 @@ When learning to use the robot, make use of this simulation and debug mode befor
 
 
 ## Controlling the robot from Grasshopper
-With your PC connected to the Ubuntu box and with a robot program running (simulated OR real), open the following demo file: [iiwa_gh_demo.gh](https://samwilcock.xyz/Files/iiwa_gh_demo.gh)
+With your PC connected to the Ubuntu box and with a robot program running (simulated OR real), open the following demo file: [iiwa_gh_demo.gh](/Files/iiwa_gh_demo.gh)
 
 On opening, the GH definition is split into three colour regions. Blue is setup/input, red is for reach data, and green is for interacting with the ROS ubuntu PC.
 

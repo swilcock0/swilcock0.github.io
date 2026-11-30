@@ -87,7 +87,7 @@ a:hover { text-decoration-thickness: .4em; }
 .bar {
   color: #fff;
   background: var(--plum) center / cover no-repeat;
-  background-image: linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.3)), url(/assets/img/triangle_bg-min_l.webp);
+  {{ '/assets/img/triangle_bg-min.jpg' | responsive_bg: '_l', 'linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.3))' }}
 }
 .bar a, .bar p { text-shadow: rgba(0,0,0,.25) .1rem .1rem .15rem; }
 .bar-name {
@@ -156,7 +156,7 @@ a:hover { text-decoration-thickness: .4em; }
     text-align: center;
     gap: 1.25rem;
     padding: 3rem;
-    background-image: linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.3)), url(/assets/img/triangle_bg-min.webp);
+    {{ '/assets/img/triangle_bg-min.jpg' | responsive_bg: '', 'linear-gradient(rgba(0,0,0,.1), rgba(0,0,0,.3))' }}
   }
   .bar-name { flex-direction: column; align-items: center; gap: 1.25rem; font-size: 2rem; line-height: 1.1; }
   .bar-logo { width: 7rem; height: 7rem; }

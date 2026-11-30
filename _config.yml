@@ -90,6 +90,8 @@ defaults:
       type:            pages
     values:
       image:           /assets/img/me.jpg
+      twitter:
+        card:          summary
 
   # Personal documents and utility pages: reachable by direct link, not listed for search
   - scope:
@@ -120,6 +122,11 @@ defaults:
     values:
       sitemap:         false
 
+  - scope:
+      path:            "retina/**"
+    values:
+      sitemap:         false
+
   # `jekyll-seo-tag` will mark collection outputs as `BlogPosting`,
   # but we want them to be `WebPage`s:
   - scope:
@@ -147,10 +154,6 @@ kramdown:
 # 3rd Party Integrations
 # ----------------------------------------------------------------------------------------
 
-# Set your Google Analytics id to receive `pageview` events.
-# To remove Google Anaylics from your page, remove the line below.
-google_analytics:      UA-172781485-1
-
 # Setting a disqus shortname will enable the comment section on
 # pages with `comments: true` in the front matter.
 # disqus:                Swilcock0
@@ -170,10 +173,9 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - Start.bat
-  - Gemfile.lockBAK
   - samwilcock.xyz-audit
   - README.md
-  - netlify.toml
+  - scripts
 include:
   - .well-known
 

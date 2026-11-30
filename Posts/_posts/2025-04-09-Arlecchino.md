@@ -12,21 +12,21 @@ image: /assets/img/Posts/2025-04-09-Arlecchino.png
 comments: true
 ---
 <div style="text-align: center;">
-<img src="/assets/img/Posts/2025-04-09-Arlecchino.png" alt="The sculpture having a rest" height="1000" width="500" style="margin: 0 auto; display: block;">
+<img src="/assets/img/Posts/2025-04-09-Arlecchino.png" alt="The sculpture having a rest" style="max-width: 500px; width: 100%; margin: 0 auto; display: block;">
 <p class="image-caption">The sculpture having a rest</p>
 </div>
 
 As part of Milan Design Week 2025, we were invited to represent Politecnico di Milano with a contribution to the event [Metamorphosis: Transforming Italian Architecture](https://www.metamorphosisarchfest.com/en/project/). For this, we devised a kinetic sculpture consisting of 32 isoceles triangle panels, with servo motors across the triangles' longest edges to allow rotation of the panels relative to each other. 
 
 <div style="text-align: center;">
-<img src="/assets/img/Posts/2025-04-09-Arlecchino2.png" alt="Assembling it in my kitchen" height="1000" width="500" style="margin: 0 auto; display: block;">
+<img src="/assets/img/Posts/2025-04-09-Arlecchino2.png" alt="Assembling it in my kitchen" style="max-width: 500px; width: 100%; margin: 0 auto; display: block;">
 <p class="image-caption">Assembly in my kitchen, showing the motor mechanisms</p>
 </div>
 
 The mechanism was first designed in Solidworks, and then I derived the mechanism loop equations by hand to find the relationship between the servo angle and the angle of the panel. The equation was nonlinear and awkward, so I ended up fitting a 2nd order polynomial to it to drive the motor control, so that I could specify the angles between panels. 
 
 <div style="text-align: center;">
-<img src="/assets/img/Posts/2025-04-09-Arlecchino3.png" alt="Solidworks close up on the mechanism" height="1000" width="500" style="margin: 0 auto; display: block;">
+<img src="/assets/img/Posts/2025-04-09-Arlecchino3.png" alt="Solidworks close up on the mechanism" style="max-width: 500px; width: 100%; margin: 0 auto; display: block;">
 <p class="image-caption">Solidworks: Close-up on the mechanism</p>
 </div>
 

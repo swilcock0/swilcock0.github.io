@@ -2,7 +2,7 @@
 layout: post
 title: "European Robotics Week: a robot that builds from a random pile"
 description: >
-  A live demo at Politecnico di Milano's open labs for European Robotics Week 2026: a collaborative arm that designs and builds a timber tower from whatever struts visitors throw in front of it.
+  A live demo at Politecnico di Milano for European Robotics Week 2026: a collaborative arm that builds a timber tower from a random pile of struts.
 categories: []
 tags: Robotics ROS2 Construction Outreach
 sitemap: true

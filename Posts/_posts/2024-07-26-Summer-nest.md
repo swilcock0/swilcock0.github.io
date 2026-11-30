@@ -13,7 +13,7 @@ comments: false
 hidden: false
 ---
 {:refdef: style="text-align: center;"}
-![Summer nest](/assets/img/Posts/2024-07-26-SummerNest.jpg){:height="1000" width="500"}
+![Summer nest](/assets/img/Posts/2024-07-26-SummerNest.jpg){:style="max-width: 500px; width: 100%;"}
 {:refdef}
 
 On arrival in Milano I assisted in the delivery of an international workshop focusing on reuse of materials. See the dedicated website made for it [here](https://sites.google.com/view/summernest2024)
