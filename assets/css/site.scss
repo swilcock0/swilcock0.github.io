@@ -419,3 +419,35 @@ picture > source { display: none; }
   #arm { aspect-ratio: 2 / 1; }
   .latest { margin-top: 1.5rem; }
 }
+
+/* Inline PDF.js viewer (CV) */
+.cv-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(28rem, 80vh, 58rem);
+  margin-top: 1.25rem;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cv-container {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.cv-status {
+  margin: 0;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--ink-2);
+  font-family: var(--sans);
+}
+.cv-frame .pdfViewer .page {
+  margin: .75rem auto;
+  border: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+}
+.cv-frame .pdfViewer canvas { max-width: none; }
+.cv-frame .pdfViewer a { text-decoration: none; }
