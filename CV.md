@@ -12,8 +12,8 @@ I'm a research fellow in [AS_Lab](https://archstructlab.com) at the Politecnico 
 [Download the CV (PDF)](/Files/CV.pdf)
 
 <div class="cv-frame">
+  <p id="cv-viewer-status" class="cv-status">Loading CV…</p>
   <div id="cv-viewer-container" class="cv-container" role="region" aria-label="CV (PDF)">
-    <p id="cv-viewer-status" class="cv-status">Loading CV…</p>
     <div id="cv-viewer" class="pdfViewer"></div>
   </div>
 </div>
@@ -26,20 +26,16 @@ I'm a research fellow in [AS_Lab](https://archstructlab.com) at the Politecnico 
   const BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76';
   const PDF_URL = '/Files/CV.pdf';
   const container = document.getElementById('cv-viewer-container');
+  const viewer = document.getElementById('cv-viewer');
   const statusEl = document.getElementById('cv-viewer-status');
 
   try {
-    const [pdfjsLib, { EventBus, PDFLinkService, PDFViewer }] = await Promise.all([
-      import(`${BASE}/build/pdf.min.mjs`),
-      import(`${BASE}/web/pdf_viewer.mjs`),
-    ]);
+    // pdf_viewer.mjs reads globalThis.pdfjsLib when evaluated, so load pdf.min.mjs first.
+    const pdfjsLib = await import(`${BASE}/build/pdf.min.mjs`);
+    globalThis.pdfjsLib ??= pdfjsLib;
+    const { EventBus, PDFLinkService, PDFViewer } = await import(`${BASE}/web/pdf_viewer.mjs`);
 
-    const workerBlob = new Blob(
-      [`import "${BASE}/build/pdf.worker.min.mjs";`],
-      { type: 'text/javascript' }
-    );
-    const workerUrl = URL.createObjectURL(workerBlob);
-    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `${BASE}/build/pdf.worker.min.mjs`;
 
     const eventBus = new EventBus();
     const linkService = new PDFLinkService({
@@ -49,6 +45,7 @@ I'm a research fellow in [AS_Lab](https://archstructlab.com) at the Politecnico 
     });
     const pdfViewer = new PDFViewer({
       container,
+      viewer,
       eventBus,
       linkService,
     });
